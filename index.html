@@ -1,735 +1,404 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mening Yordamchim v10</title>
-  <style>
-    body {
-      font-family: sans-serif;
-      background: #121218;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      min-height: 100vh;
-      margin: 0;
-      padding: 14px;
-      text-align: center;
-      box-sizing: border-box;
-      overflow-x: hidden;
-    }
-    .stage {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      height: 185px;
-      background: #181822;
-      border: 1px solid #2a2a3b;
-      border-radius: 18px;
-      margin-bottom: 10px;
-      overflow: hidden;
-    }
-    .ground {
-      position: absolute;
-      bottom: 14px;
-      left: 12px;
-      right: 12px;
-      height: 2px;
-      background: #2e2e44;
-      border-radius: 2px;
-    }
-    .chars {
-      position: relative;
-      z-index: 5;
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      padding-top: 10px;
-    }
-    .char-btn {
-      padding: 5px 11px;
-      border-radius: 20px;
-      border: 1px solid #38384d;
-      background: #1e1e2a;
-      color: #fff;
-      font-size: 12px;
-    }
-    .char-btn.active {
-      background: #4f46e5;
-      border-color: #4f46e5;
-    }
-    .walker {
-      position: absolute;
-      bottom: 15px;
-      left: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      user-select: none;
-    }
-    .bubble {
-      background: #2b2b3d;
-      color: #fff;
-      font-size: 12px;
-      padding: 4px 8px;
-      border-radius: 10px;
-      margin-bottom: 4px;
-      white-space: nowrap;
-    }
-    .body-rig {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      animation: bodyBob var(--step-speed, 0.55s) infinite ease-in-out;
-    }
-    .torso-row {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .avatar {
-      font-size: 52px;
-      line-height: 1;
-      position: relative;
-      z-index: 2;
-    }
-    .arm {
-      width: 9px;
-      height: 22px;
-      border-radius: 999px;
-      background: var(--limb-color, #818cf8);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      transform-origin: top center;
-      margin: 0 2px;
-      animation: armSwing var(--step-speed, 0.55s) infinite ease-in-out;
-    }
-    .arm.left {
-      animation-direction: normal;
-    }
-    .arm.right {
-      animation-direction: reverse;
-    }
-    .legs-row {
-      display: flex;
-      gap: 8px;
-      margin-top: -3px;
-      z-index: 1;
-    }
-    .leg {
-      width: 9px;
-      height: 22px;
-      border-radius: 999px;
-      background: var(--limb-color, #818cf8);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      transform-origin: top center;
-      position: relative;
-      animation: legStep var(--step-speed, 0.55s) infinite ease-in-out;
-    }
-    .leg::after {
-      content: "";
-      position: absolute;
-      bottom: -2px;
-      left: -2px;
-      width: 13px;
-      height: 6px;
-      border-radius: 6px;
-      background: var(--foot-color, #c7d2fe);
-    }
-    .leg.left {
-      animation-direction: normal;
-    }
-    .leg.right {
-      animation-direction: reverse;
-    }
-    .talking .arm.left {
-      animation: armTalkLeft 0.32s infinite alternate;
-    }
-    .talking .arm.right {
-      animation: armTalkRight 0.32s infinite alternate;
-    }
-    .talking .body-rig {
-      animation: talkHop 0.35s infinite alternate;
-    }
-    @keyframes bodyBob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes talkHop {
-      0% { transform: translateY(0px) rotate(-2deg); }
-      100% { transform: translateY(-5px) rotate(2deg); }
-    }
-    @keyframes armSwing {
-      0%, 100% { transform: rotate(-28deg); }
-      50% { transform: rotate(28deg); }
-    }
-    @keyframes armTalkLeft {
-      0% { transform: rotate(25deg); }
-      100% { transform: rotate(95deg); }
-    }
-    @keyframes armTalkRight {
-      0% { transform: rotate(-25deg); }
-      100% { transform: rotate(-95deg); }
-    }
-    @keyframes legStep {
-      0%, 100% { transform: rotate(-32deg); }
-      50% { transform: rotate(32deg); }
-    }
-    .box {
-      background: #1e1e2a;
-      padding: 13px;
-      border-radius: 16px;
-      width: 100%;
-      max-width: 420px;
-      margin-bottom: 10px;
-      box-sizing: border-box;
-    }
-    .mem-bar {
-      font-size: 12px;
-      color: #c7d2fe;
-      background: #252538;
-      padding: 8px 10px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      text-align: left;
-    }
-    .notes-list {
-      text-align: left;
-      font-size: 12px;
-      margin-top: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .note-item {
-      background: #252538;
-      padding: 6px 10px;
-      border-radius: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .del-btn {
-      background: #ef4444;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 11px;
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .chip {
-      background: #29293d;
-      color: #e2e8f0;
-      border: 1px solid #3c3c56;
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 12px;
-    }
-    input {
-      width: 100%;
-      padding: 11px;
-      border-radius: 10px;
-      border: none;
-      margin-bottom: 10px;
-      font-size: 15px;
-      box-sizing: border-box;
-    }
-    .row {
-      display: flex;
-      gap: 10px;
-    }
-    button.main-btn {
-      flex: 1;
-      padding: 11px;
-      border-radius: 10px;
-      border: none;
-      background: #4f46e5;
-      color: white;
-      font-size: 15px;
-      font-weight: bold;
-    }
-    button.mic-btn {
-      padding: 11px 15px;
-      border-radius: 10px;
-      border: none;
-      background: #10b981;
-      color: white;
-      font-size: 15px;
-      font-weight: bold;
-    }
-    .small {
-      font-size: 12px;
-      color: #a1a1b5;
-      margin-top: 7px;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mening Yordamchim v10</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #121218;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 100vh;
+      margin: 0;
+      padding: 14px;
+      text-align: center;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: 185px;
+      background: #181822;
+      border: 1px solid #2a2a3b;
+      border-radius: 18px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .ground {
+      position: absolute;
+      bottom: 14px;
+      left: 12px;
+      right: 12px;
+      height: 2px;
+      background: #2e2e44;
+      border-radius: 2px;
+    }
+    .chars {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 10px;
+    }
+    .char-btn {
+      padding: 5px 11px;
+      border-radius: 20px;
+      border: 1px solid #38384d;
+      background: #1e1e2a;
+      color: #fff;
+      font-size: 12px;
+    }
+    .char-btn.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+    }
+    .walker {
+      position: absolute;
+      bottom: 15px;
+      left: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+    .bubble {
+      background: #2b2b3d;
+      color: #fff;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+    .body-rig {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: bodyBob var(--step-speed, 0.55s) infinite ease-in-out;
+    }
+    .torso-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar {
+      font-size: 52px;
+      line-height: 1;
+      position: relative;
+      z-index: 2;
+    }
+    .arm {
+      width: 9px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--limb-color, #818cf8);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transform-origin: top center;
+      margin: 0 2px;
+      animation: armSwing var(--step-speed, 0.55s) infinite ease-in-out;
+    }
+    .arm.left {
+      animation-direction: normal;
+    }
+    .arm.right {
+      animation-direction: reverse;
+    }
+    .legs-row {
+      display: flex;
+      gap: 8px;
+      margin-top: -3px;
+      z-index: 1;
+    }
+    .leg {
+      width: 9px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--limb-color, #818cf8);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transform-origin: top center;
+      position: relative;
+      animation: legStep var(--step-speed, 0.55s) infinite ease-in-out;
+    }
+    .leg::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: -2px;
+      width: 13px;
+      height: 6px;
+      border-radius: 6px;
+      background: var(--foot-color, #c7d2fe);
+    }
+    .leg.left {
+      animation-direction: normal;
+    }
+    .leg.right {
+      animation-direction: reverse;
+    }
+    .talking .arm.left {
+      animation: armTalkLeft 0.32s infinite alternate;
+    }
+    .talking .arm.right {
+      animation: armTalkRight 0.32s infinite alternate;
+    }
+    .talking .body-rig {
+      animation: talkHop 0.35s infinite alternate;
+    }
+    @keyframes bodyBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes talkHop {
+      0% { transform: translateY(0px) rotate(-2deg); }
+      100% { transform: translateY(-5px) rotate(2deg); }
+    }
+    @keyframes armSwing {
+      0%, 100% { transform: rotate(-28deg); }
+      50% { transform: rotate(28deg); }
+    }
+    @keyframes armTalkLeft {
+      0% { transform: rotate(25deg); }
+      100% { transform: rotate(95deg); }
+    }
+    @keyframes armTalkRight {
+      0% { transform: rotate(-25deg); }
+      100% { transform: rotate(-95deg); }
+    }
+    @keyframes legStep {
+      0%, 100% { transform: rotate(-32deg); }
+      50% { transform: rotate(32deg); }
+    }
+    .box {
+      background: #1e1e2a;
+      padding: 13px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+    }
+    .mem-bar {
+      font-size: 12px;
+      color: #c7d2fe;
+      background: #252538;
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+    .notes-list {
+      text-align: left;
+      font-size: 12px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .note-item {
+      background: #252538;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .del-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      background: #29293d;
+      color: #e2e8f0;
+      border: 1px solid #3c3c56;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    input {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      margin-bottom: 10px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    button.main-btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      background: #4f46e5;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+    }
+    button.mic-btn {
+      padding: 11px 15px;
+      border-radius: 10px;
+      border: none;
+      background: #10b981;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+    }
+    .small {
+      font-size: 12px;
+      color: #a1a1b5;
+      margin-top: 7px;
+    }
+  </style>
 </head>
 <body>
-  <div class="stage" id="stage">
-    <div class="chars">
-      <button class="char-btn active" data-char="🤖" onclick="setChar('🤖', this)">Robot</button>
-      <button class="char-btn" data-char="🐱" onclick="setChar('🐱', this)">Mushuk</button>
-      <button class="char-btn" data-char="🦉" onclick="setChar('🦉', this)">Qorovul</button>
-    </div>
+  <div class="stage" id="stage">
+    <div class="chars">
+      <button class="char-btn active" data-char="🤖" onclick="setChar('🤖', this)">Robot</button>
+      <button class="char-btn" data-char="🐱" onclick="setChar('🐱', this)">Mushuk</button>
+      <button class="char-btn" data-char="🦉" onclick="setChar('🦉', this)">Qorovul</button>
+    </div>
 
-    <div class="walker" id="walker" onclick="pokeChar()">
-      <div class="bubble" id="bubble">Yuryapman...</div>
-      <div class="body-rig" id="bodyRig">
-        <div class="torso-row">
-          <div class="arm left"></div>
-          <div class="avatar" id="avatar">🤖</div>
-          <div class="arm right"></div>
-        </div>
-        <div class="legs-row">
-          <div class="leg left"></div>
-          <div class="leg right"></div>
-        </div>
-      </div>
-    </div>
+    <div class="walker" id="walker" onclick="pokeChar()">
+      <div class="bubble" id="bubble">Yuryapman...</div>
+      <div class="body-rig" id="bodyRig">
+        <div class="torso-row">
+          <div class="arm left"></div>
+          <div class="avatar" id="avatar">🤖</div>
+          <div class="arm right"></div>
+        </div>
+        <div class="legs-row">
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+        </div>
+      </div>
+    </div>
 
-    <div class="ground"></div>
-  </div>
+    <div class="ground"></div>
+  </div>
 
-  <div class="box">
-    <div id="memBar" class="mem-bar">Xotira: tekshirilmoqda...</div>
-    <div id="reply">Salom! Endi oyoq-qo‘llarim ham qimirlayapti. "Yugur", "sekin yur" yoki "yutubga kir" deb ko‘ring!</div>
-    <div id="notesList" class="notes-list"></div>
-  </div>
+  <div class="box">
+    <div id="memBar" class="mem-bar">Xotira: tekshirilmoqda...</div>
+    <div id="reply">Salom! Endi oyoq-qo‘llarim ham qimirlayapti. "Yugur", "sekin yur" yoki "yutubga kir" deb ko‘ring!</div>
+    <div id="notesList" class="notes-list"></div>
+  </div>
 
-  <div class="box">
-    <div class="chips">
-      <button class="chip" onclick="processCommand('yugur')">🏃 Yugur</button>
-      <button class="chip" onclick="processCommand('sekin yur')">🚶 Sekin yur</button>
-      <button class="chip" onclick="processCommand('men kimman')">👤 Men kimman</button>
-      <button class="chip" onclick="processCommand('hazil ayt')">😄 Hazil</button>
-      <button class="chip" onclick="processCommand('yutubga kir')">▶️ YouTube</button>
-    </div>
+  <div class="box">
+    <div class="chips">
+      <button class="chip" onclick="processCommand('yugur')">🏃 Yugur</button>
+      <button class="chip" onclick="processCommand('sekin yur')">🚶 Sekin yur</button>
+      <button class="chip" onclick="processCommand('men kimman')">👤 Men kimman</button>
+      <button class="chip" onclick="processCommand('hazil ayt')">😄 Hazil</button>
+      <button class="chip" onclick="processCommand('yutubga kir')">▶️ YouTube</button>
+    </div>
 
-    <input id="cmd" type="text" placeholder="Masalan: yugur, ismim Egamberdi, 12 qo‘sh 8..." />
-    <div class="row">
-      <button class="main-btn" onclick="processCommand()">Yuborish</button>
-      <button class="mic-btn" onclick="startVoice()">🎤 Gapirish</button>
-    </div>
-    <div id="status" class="small">Tayyor</div>
-  </div>
+    <input id="cmd" type="text" placeholder="Masalan: yugur, ismim Egamberdi, 12 qo‘sh 8..." />
+    <div class="row">
+      <button class="main-btn" onclick="processCommand()">Yuborish</button>
+      <button class="mic-btn" onclick="startVoice()">🎤 Gapirish</button>
+    </div>
+    <div id="status" class="small">Tayyor</div>
+  </div>
 
-  <script>
-    const GEMINI_API_KEY = "SIZNING_API_KALITINGIZ";
-    const GEMINI_MODEL = "gemini-2.5-flash";
+  <script>
+    const GEMINI_API_KEY = "AQ.Ab8RN6LllSeYWoTiJ1_zqgPVAOowOXPKHrGdQgkPSi1HPyEXrA";
+    const GEMINI_MODEL = "gemini-2.5-flash";
 
-    const ramStore = {};
+    const ramStore = {};
 
-    const charTheme = {
-      "🤖": { limb: "#60a5fa", foot: "#bfdbfe" },
-      "🐱": { limb: "#fbbf24", foot: "#fde68a" },
-      "🦉": { limb: "#a78bfa", foot: "#ddd6fe" }
-    };
+    const charTheme = {
+      "🤖": { limb: "#60a5fa", foot: "#bfdbfe" },
+      "🐱": { limb: "#fbbf24", foot: "#fde68a" },
+      "🦉": { limb: "#a78bfa", foot: "#ddd6fe" }
+    };
 
-    function readHashStore() {
-      try {
-        const h = window.location.hash || "";
-        if (!h.startsWith("#mem=")) return {};
-        return JSON.parse(decodeURIComponent(h.slice(5)));
-      } catch (e) {
-        return {};
-      }
-    }
+    function readHashStore() {
+      try {
+        const h = window.location.hash || "";
+        if (!h.startsWith("#mem=")) return {};
+        return JSON.parse(decodeURIComponent(h.slice(5)));
+      } catch (e) {
+        return {};
+      }
+    }
 
-    function writeHashStore(obj) {
-      try {
-        window.location.hash = "mem=" + encodeURIComponent(JSON.stringify(obj));
-      } catch (e) {}
-    }
+    function writeHashStore(obj) {
+      try {
+        window.location.hash = "mem=" + encodeURIComponent(JSON.stringify(obj));
+      } catch (e) {}
+    }
 
-    function writeMem(key, val) {
-      ramStore[key] = val;
-      try {
-        localStorage.setItem(key, val);
-      } catch (e) {}
-      const hObj = readHashStore();
-      hObj[key] = val;
-      writeHashStore(hObj);
-    }
+    function writeMem(key, val) {
+      ramStore[key] = val;
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+      const hObj = readHashStore();
+      hObj[key] = val;
+      writeHashStore(hObj);
+    }
 
-    function readMem(key) {
-      try {
-        const ls = localStorage.getItem(key);
-        if (ls !== null && ls !== "") return ls;
-      } catch (e) {}
-      const hObj = readHashStore();
-      if (hObj[key] !== undefined && hObj[key] !== "") return hObj[key];
-      if (ramStore[key] !== undefined && ramStore[key] !== "") return ramStore[key];
-      return null;
-    }
+    function readMem(key) {
+      try {
+        const ls = localStorage.getItem(key);
+        if (ls !== null && ls !== "") return ls;
+      } catch (e) {}
+      const hObj = readHashStore();
+      if (hObj[key] !== undefined && hObj[key] !== "") return hObj[key];
+      if (ramStore[key] !== undefined && ramStore[key] !== "") return ramStore[key];
+      return null;
+    }
 
-    function getNotes() {
-      try {
-        const raw = readMem("assistant_notes") || "[]";
-        const arr = JSON.parse(raw);
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) {
-        return [];
-      }
-    }
+    function getNotes() {
+      try {
+        const raw = readMem("assistant_notes") || "[]";
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
 
-    function saveNotes(notes) {
-      writeMem("assistant_notes", JSON.stringify(notes));
-      renderNotes();
-    }
+    function saveNotes(notes) {
+      writeMem("assistant_notes", JSON.stringify(notes));
+      renderNotes();
+    }
 
-    function deleteNote(index) {
-      const notes = getNotes();
-      notes.splice(index, 1);
-      saveNotes(notes);
-      refreshMemoryUI();
-    }
+    function deleteNote(index) {
+      const notes = getNotes();
+      notes.splice(index, 1);
+      saveNotes(notes);
+      refreshMemoryUI();
+    }
 
-    function renderNotes() {
-      const container = document.getElementById("notesList");
-      const notes = getNotes();
-      if (!notes.length) {
-        container.innerHTML = "";
-        return;
-      }
-      container.innerHTML = notes
-        .map((n, i) =>
-          '<div class="note-item"><span>' + (i + 1) + ". " + escapeHtml(n) + '</span>' +
-          '<button class="del-btn" onclick="deleteNote(' + i + ')">O‘chir</button></div>'
-        )
-        .join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function refreshMemoryUI() {
-      const savedName = readMem("user_name");
-      const notes = getNotes();
-      const memBar = document.getElementById("memBar");
-      memBar.textContent =
-        "Xotira -> Ism: " + (savedName || "yo‘q") +
-        " | Eslatmalar: " + notes.length + " ta";
-      renderNotes();
-    }
-
-    let currentChar = readMem("assistant_char") || "🤖";
-    const avatar = document.getElementById("avatar");
-    const walker = document.getElementById("walker");
-    const bodyRig = document.getElementById("bodyRig");
-    const stage = document.getElementById("stage");
-    const bubble = document.getElementById("bubble");
-
-    function applyCharTheme(emoji) {
-      const theme = charTheme[emoji] || charTheme["🤖"];
-      bodyRig.style.setProperty("--limb-color", theme.limb);
-      bodyRig.style.setProperty("--foot-color", theme.foot);
-    }
-
-    avatar.textContent = currentChar;
-    applyCharTheme(currentChar);
-    document.querySelectorAll(".char-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.char === currentChar);
-    });
-    refreshMemoryUI();
-
-    let posX = 20;
-    let dir = 1;
-    let speed = 2.2;
-    let isRunning = false;
-    let isTalking = false;
-
-    function setPace(running) {
-      isRunning = running;
-      speed = running ? 4.4 : 2.2;
-      bodyRig.style.setProperty("--step-speed", running ? "0.28s" : "0.55s");
-      if (!isTalking) {
-        bubble.textContent = running ? "Yuguryapman!" : "Yuryapman...";
-      }
-    }
-
-    setInterval(() => {
-      const maxX = Math.max(20, stage.clientWidth - walker.clientWidth - 16);
-      if (!isTalking) {
-        posX += dir * speed;
-        if (posX >= maxX) {
-          posX = maxX;
-          dir = -1;
-        } else if (posX <= 16) {
-          posX = 16;
-          dir = 1;
-        }
-      }
-      walker.style.left = posX + "px";
-      walker.style.transform = dir === -1 ? "scaleX(-1)" : "scaleX(1)";
-      bubble.style.transform = dir === -1 ? "scaleX(-1)" : "scaleX(1)";
-    }, 30);
-
-    function setChar(emoji, btn) {
-      currentChar = emoji;
-      writeMem("assistant_char", emoji);
-      avatar.textContent = emoji;
-      applyCharTheme(emoji);
-      document.querySelectorAll(".char-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    }
-
-    function pokeChar() {
-      bubble.textContent = "Hov, qiziq!";
-      walker.classList.add("talking");
-      setTimeout(() => {
-        walker.classList.remove("talking");
-        bubble.textContent = isRunning ? "Yuguryapman!" : "Yuryapman...";
-      }, 1000);
-    }
-
-    function speak(text) {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "uz-UZ";
-        speechSynthesis.speak(utter);
-      }
-    }
-
-    function extractName(raw) {
-      const match = raw.match(/(?:meni\s+ismim|mening\s+ismim|ismim)\s+(.+)/i);
-      if (match && match[1]) {
-        return match[1].trim().replace(/[.!?]+$/, "");
-      }
-      return null;
-    }
-
-    function tryMath(text) {
-      const clean = text
-        .replace(/qo‘sh|qo'sh|plus|\+/gi, " + ")
-        .replace(/ayir|minus|\-/gi, " - ")
-        .replace(/ko‘paytir|ko'paytir|karra|\*|×/gi, " * ")
-        .replace(/bo‘l|bo'l|taqsim|\/|÷/gi, " / ");
-
-      const m = clean.match(/(-?\d+(?:\.\d+)?)\s*([\+\-\*\/])\s*(-?\d+(?:\.\d+)?)/);
-      if (!m) return null;
-
-      const a = parseFloat(m[1]);
-      const op = m[2];
-      const b = parseFloat(m[3]);
-      if (isNaN(a) || isNaN(b)) return null;
-
-      let res = 0;
-      if (op === "+") res = a + b;
-      else if (op === "-") res = a - b;
-      else if (op === "*") res = a * b;
-      else if (op === "/") {
-        if (b === 0) return "Nolga bo‘lish mumkin emas.";
-        res = a / b;
-      }
-      return "Hisob natijasi: " + res;
-    }
-
-    const jokes = [
-      "Dasturchi nega ko‘zoynak taqadi? Chunki C#-da ko‘p 'sharp' bor!",
-      "Telefon nega charchamaydi? Chunki zaryad olganda yana kuchga kiradi!",
-      "Robotdan so‘rashibdi: 'Dam olish kunlari nima qilasan?' — 'Xotirani tozalayman', debdi."
-    ];
-    let jokeIndex = 0;
-
-    async function askGemini(promptText) {
-      if (!GEMINI_API_KEY || GEMINI_API_KEY === "SIZNING_API_KALITINGIZ") {
-        return "AI ulanishi uchun API kalit kiritilmagan.";
-      }
-
-      const savedName = readMem("user_name");
-      const sysText =
-        "Sen 'Mening Yordamchim' nomli do‘stona o‘zbekcha yordamchisan. Qisqa, aniq va tabiiy javob ber." +
-        (savedName ? " Foydalanuvchining ismi " + savedName + "." : "");
-
-      const url =
-        "https://generativelanguage.googleapis.com/v1beta/models/" +
-        GEMINI_MODEL +
-        ":generateContent?key=" +
-        encodeURIComponent(AQ.Ab8RN6LllSeYWoTiJ1_zqgPVAOowOXPKHrGdQgkPSi1HPyEXrA);
-
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sysText }] },
-          contents: [{ parts: [{ text: promptText }] }]
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        return "AI xatosi: " + (data.error?.message || "So‘rov bajarilmadi");
-      }
-
-      return (
-        data.candidates?.[0]?.content?.parts
-          ?.map(p => p.text)
-          .join("\n") || "Javob qaytmadi."
-      );
-    }
-
-    async function processCommand(customText) {
-      const input = document.getElementById("cmd");
-      const reply = document.getElementById("reply");
-      const status = document.getElementById("status");
-      const rawText = (customText !== undefined ? customText : input.value).trim();
-      const text = rawText.toLowerCase();
-
-      if (!text) return;
-
-      isTalking = true;
-      walker.classList.add("talking");
-      bubble.textContent = "Gapiryapman...";
-
-      let answer = "";
-      const extractedName = extractName(rawText);
-      const mathAns = tryMath(text);
-
-      if (text.includes("yugur")) {
-        setPace(true);
-        answer = "Xo‘p bo‘ladi, tezroq yuguryapman!";
-      } else if (text.includes("sekin yur") || text.includes("sekinlash")) {
-        setPace(false);
-        answer = "Tushundim, endi sekinroq yuryapman.";
-      } else if (extractedName) {
-        writeMem("user_name", extractedName);
-        answer = "Tushundim, endi sening isming " + extractedName + " ekanini eslab qoldim!";
-      } else if (text.includes("men kimman") || text.includes("ismim nima")) {
-        const savedName = readMem("user_name");
-        answer = savedName
-          ? "Sening isming " + savedName + "!"
-          : "Hali ismingni aytmading. 'Ismim Egamberdi' deb ayt yoki yoz, eslab qolaman.";
-      } else if (mathAns) {
-        answer = mathAns;
-      } else if (text.includes("hazil")) {
-        answer = jokes[jokeIndex % jokes.length];
-        jokeIndex++;
-      } else if (text.includes("telegram")) {
-        answer = "Telegram ochilyapti.";
-        window.open("https://web.telegram.org", "_blank");
-      } else if (text.includes("youtube") || text.includes("yutub")) {
-        answer = "YouTube ochilyapti.";
-        window.open("https://www.youtube.com", "_blank");
-      } else if (text.includes("whatsapp") || text.includes("vatsap")) {
-        answer = "WhatsApp ochilyapti.";
-        window.open("https://web.whatsapp.com", "_blank");
-      } else if (text.includes("instagram")) {
-        answer = "Instagram ochilyapti.";
-        window.open("https://www.instagram.com", "_blank");
-      } else if (text.includes("google") || text.includes("gugl")) {
-        answer = "Google ochilyapti.";
-        window.open("https://www.google.com", "_blank");
-      } else if (text.startsWith("eslatma:") || text.startsWith("eslatma ")) {
-        const noteText = rawText.replace(/^eslatma:?\s*/i, "").trim();
-        if (noteText) {
-          const notes = getNotes();
-          notes.push(noteText);
-          saveNotes(notes);
-          answer = "Eslatma saqlandi: " + noteText;
-        } else {
-          answer = "Nimani eslatay? Masalan: 'eslatma: kitob o‘qish'.";
-        }
-      } else if (text.includes("eslatmalar") || text.includes("vazifalar")) {
-        const notes = getNotes();
-        answer = notes.length
-          ? "Saqlangan eslatmalaring: " + notes.map((n, i) => (i + 1) + ". " + n).join("; ")
-          : "Hozircha hech qanday eslatma yo‘q.";
-      } else if (text.includes("eslatmalarni ochir") || text.includes("eslatmalarni o‘chir")) {
-        saveNotes([]);
-        answer = "Barcha eslatmalar o‘chirildi.";
-      } else if (text.startsWith("qidir:") || text.startsWith("qidir ")) {
-        const query = rawText.replace(/^qidir:?\s*/i, "").trim();
-        if (query) {
-          answer = "\"" + query + "\" bo‘yicha Google qidiruvi ochilyapti.";
-          window.open("https://www.google.com/search?q=" + encodeURIComponent(query), "_blank");
-        } else {
-          answer = "Nimani qidiray? Masalan: 'qidir: Android darslari'.";
-        }
-      } else if (text.includes("salom") || text.includes("qandaysan")) {
-        const savedName = readMem("user_name");
-        answer = savedName
-          ? "Assalomu alaykum, " + savedName + "! Ishlarim zo‘r, senga qanday yordam bera olaman?"
-          : "Assalomu alaykum! Ishlarim zo‘r, senga qanday yordam bera olaman?";
-      } else if (text.includes("soat")) {
-        const now = new Date();
-        answer = "Hozir soat " + now.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
-      } else if (text.includes("sana") || text.includes("bugun")) {
-        const now = new Date();
-        answer = "Bugungi sana: " + now.toLocaleDateString("uz-UZ");
-      } else {
-        bubble.textContent = "O‘ylayapman...";
-        status.textContent = "AI javob bermoqda...";
-        try {
-          answer = await askGemini(rawText);
-        } catch (e) {
-          answer = "Internet yoki AI ulanishida xatolik yuz berdi.";
-        }
-      }
-
-      refreshMemoryUI();
-      reply.textContent = answer;
-      status.textContent = "Yangilandi";
-      speak(answer);
-
-      if (customText === undefined) input.value = "";
-
-      setTimeout(() => {
-        isTalking = false;
-        walker.classList.remove("talking");
-        bubble.textContent = isRunning ? "Yuguryapman!" : "Yuryapman...";
-      }, 1800);
-    }
-
-    function startVoice() {
-      const status = document.getElementById("status");
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-      if (!SpeechRecognition) {
-        status.textContent = "Ovoz tanish qo‘llab-quvvatlanmadi.";
-        return;
-      }
-
-      const rec = new SpeechRecognition();
-      rec.lang = "uz-UZ";
-      rec.interimResults = false;
-
-      status.textContent = "Eshityapman... gapiring";
-      bubble.textContent = "Eshityapman...";
-
-      rec.onresult = function(event) {
-        const spoken = event.results[0][0].transcript;
-        document.getElementById("cmd").value = spoken;
-        status.textContent = "Eshitildi: " + spoken;
-        processCommand(spoken);
-      };
-
-      rec.onerror = function() {
-        status.textContent = "Ovozni tanishda xato bo‘ldi, yana bir bor urinib ko‘ring.";
-        bubble.textContent = isRunning ? "Yuguryapman!" : "Yuryapman...";
-      };
-
-      rec.onend = function() {
-        status.textContent = "Tayyor";
-      };
-
-      rec.start();
-    }
-  </script>
-</body>
-  </html>
+    function renderNotes() {
+      const container = document.getElementById("notesList");
+      const notes = getNotes();
+      if (!notes.length) {
+        container.innerHTML = "";
+        return;
+      }
+      container.
